@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Vedic Astrology Calculator ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #667eea;
+            padding-bottom: 15px;
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .rasi-symbol {
+            font-size: 48px;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+
+        .error {
+            background-color: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            display: none;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ Vedic Astrology Calculator ✨</h1>
+            <p class="subtitle">Moon Rāśi, Nakṣatra & Pada</p>
+        </header>
+
+        <form id="calcForm">
+            <div class="form-group">
+                <label for="dob">📅 Date of Birth (YYYY-MM-DD)</label>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="form-group">
+                <label for="time">🕐 Time of Birth (HH:MM, 24-hour)</label>
+                <input type="time" id="time" name="time" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="latitude">🧭 Latitude</label>
+                    <input type="number" id="latitude" name="latitude" step="0.0001" placeholder="-90 to 90" required>
+                </div>
+                <div class="form-group">
+                    <label for="longitude">🧭 Longitude</label>
+                    <input type="number" id="longitude" name="longitude" step="0.0001" placeholder="-180 to 180" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="timezone">⏰ Timezone (UTC offset)</label>
+                <select id="timezone" name="timezone">
+                    <option value="5.5">+5:30 India (IST)</option>
+                    <option value="-5">-5:00 New York (EST)</option>
+                    <option value="-4">-4:00 New York (EDT)</option>
+                    <option value="0">+0:00 London (GMT/UTC)</option>
+                    <option value="9">+9:00 Tokyo (JST)</option>
+                    <option value="10">+10:00 Sydney (AEST)</option>
+                    <option value="-8">-8:00 Los Angeles (PST)</option>
+                </select>
+            </div>
+
+            <button type="submit">🔮 Calculate Moon Chart</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Calculating your Vedic moon chart...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="result-title">🌙 YOUR VEDIC MOON CHART 🌙</div>
+            
+            <div class="result-item">
+                <div class="result-label">📏 Moon Longitude</div>
+                <div class="result-value" id="moonLongitude"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">★ Rāśi (Moon Sign)</div>
+                <div class="result-value">
+                    <span class="rasi-symbol" id="rasiSymbol"></span>
+                    <span id="rasiName"></span>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">⭐ Nakṣatra (Lunar Mansion)</div>
+                <div class="result-value" id="nakshatraName"></div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">🔹 Pada (Quarter)</div>
+                <div class="result-value" id="padaValue"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calcForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const dob = document.getElementById('dob').value;
+            const time = document.getElementById('time').value;
+            const latitude = document.getElementById('latitude').value;
+            const longitude = document.getElementById('longitude').value;
+            const timezone = document.getElementById('timezone').value;
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('results').classList.remove('show');
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        dob, time, latitude, longitude, timezone
+                    })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('loading').classList.remove('show');
+
+                if (data.success) {
+                    document.getElementById('moonLongitude').textContent = data.moonLongitude + '°';
+                    document.getElementById('rasiSymbol').textContent = data.rasiSymbol;
+                    document.getElementById('rasiName').textContent = data.raasi;
+                    document.getElementById('nakshatraName').textContent = data.nakshatra;
+                    document.getElementById('padaValue').textContent = data.padam + ' / 4';
+                    document.getElementById('results').classList.add('show');
+                } else {
+                    showError(data.error || 'Calculation failed');
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                showError(error.message);
+            }
+        });
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = '❌ ' + message;
+            errorEl.classList.add('show');
+        }
+    </script>
+</body>
+</html>
